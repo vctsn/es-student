@@ -49,6 +49,45 @@ static bool parse_u32(const char *text, uint32_t *out)
     return true;
 }
 
+static void cmd_hang(const command_t *command)
+{
+    printf("hang: superloop stopped\n");
+
+    // суперцикл больше не идёт, прерывания приходят как прежде
+    while (1)
+    {
+    }
+}
+
+static void cmd_wdt_enable(const command_t *command)
+{
+    uint32_t timeout_ms = 0;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &timeout_ms))
+    {
+        printf("error: usage wdt_enable <timeout_ms>\n");
+        return;
+    }
+
+    if (!platform_watchdog_enable(timeout_ms))
+    {
+        printf("error: timeout_ms must be 1..8388\n");
+        return;
+    }
+
+    printf("wdt: enabled, timeout %lu ms\n", (unsigned long)timeout_ms);
+}
+
+static void cmd_reset_reason(const command_t *command)
+{
+    (void)command;
+    uint32_t restarts = 0;
+    bool is_wdt = platform_watchdog_caused_reset(&restarts);
+
+    printf("reset: %s, restarts %lu\n",
+           is_wdt ? "watchdog" : "other",
+           (unsigned long)restarts);
+}
+
 static void cmd_generate_tone(const command_t *command)
 {
     uint32_t freq_hz = 0;
@@ -528,6 +567,9 @@ static void cmd_profiling_reset(const command_t *command)
 
 
 const api_command_t api_commands[] = {
+    { "wdt_enable",      "enable watchdog timer: wdt_enable <timeout_ms>", cmd_wdt_enable },
+    { "hang",            "hang superloop to test watchdog",                cmd_hang },
+    { "reset_reason",    "show last reset reason and watchdog count",      cmd_reset_reason },
     { "generate_tone",   "generate square wave on GP20: generate_tone <Hz>", cmd_generate_tone },
     { "stream_start",    "start audio stream: stream_start [8|16]", cmd_stream_start },
     { "stream_stop",     "stop audio stream",                       cmd_stream_stop },

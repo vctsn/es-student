@@ -15,6 +15,14 @@
 // 0 — тон выключен, на выводе снова ноль; false — частота вне 20..20000 Гц
 bool platform_tone_set(uint32_t freq_hz);
 
+// сторожевой таймер; false — таймаут больше 8388 мс или равен нулю
+bool platform_watchdog_enable(uint32_t timeout_ms);
+void platform_watchdog_feed(void);
+
+// был ли последний сброс по сторожевому таймеру и сколько таких сбросов подряд
+bool platform_watchdog_caused_reset(uint32_t *restarts);
+
+
 
 bool platform_block_start(uint32_t count);
 bool platform_block_done(void);
