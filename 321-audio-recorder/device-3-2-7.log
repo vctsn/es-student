@@ -1,69 +1,69 @@
 задание: 3.2.7
 проект: 321-audio-recorder
 устройство: 2e8a:000a
-серийный номер: 5303284730A0831C
-порт: COM3
-начало: 2026-11-30T00:00:38
+серийный номер: E66098F29B4B8932
+порт: COM10
+начало: 2026-11-05T16:04:04
    0.000 --> 
-   0.531 --> help
-   0.547 <-- help
-   0.547 <-- help             list of commands
-   0.547 <-- mic_bias         measure microphone DC bias
-   0.547 <-- mic_level        measure microphone signal level: mic_level [<ms>]
-   0.547 <-- wdt_enable       enable watchdog timer: wdt_enable <timeout_ms>
-   0.547 <-- hang             hang superloop to test watchdog
-   0.547 <-- reset_reason     show last reset reason and watchdog count
-   0.547 <-- generate_tone    generate square wave on GP20: generate_tone <Hz>
-   0.547 <-- stream_start     start audio stream: stream_start [8|16]
-   0.547 <-- stream_stop      stop audio stream
-   0.547 <-- dma_cap          capture ADC block via DMA: dma_cap <N>
-   0.547 <-- cap_start        capture ADC samples: cap_start <N> <period_us>
-   0.547 <-- cap_dump         dump captured ADC samples
-   0.547 <-- timer_blink_start blink led by timer: timer_blink_start <period_ms>
-   0.547 <-- timer_blink_stop stop timer blink, number of toggles
-   0.547 <-- charge_on        set GP22 high to charge RC
-   0.547 <-- charge_off       set GP22 low to discharge RC
-   0.547 <-- tm_start         start telemetry stream
-   0.547 <-- tm_stop          stop telemetry stream
-   0.547 <-- get_temp         chip temperature, degrees Celsius
-   0.547 <-- get_voltage      voltage on GP26, ADC input 0
-   0.547 <-- info             device passport
-   0.547 <-- uptime           time since reset
-   0.547 <-- led_enable       turn led on
-   0.547 <-- led_disable      turn led off
-   0.547 <-- led_blink        blink led
-   0.547 <-- led_period       set led blink period
-   0.609 <-- button           button state and press count
-   0.609 <-- pi_start         start pi calculation
-   0.609 <-- pi               pi calculation result or state
-   0.609 <-- profiling        stopwatch measurements
-   0.609 <-- profiling_reset  reset stopwatch measurements
-   1.562 --> info
-   1.625 <-- info
-   1.625 <-- name: es-recorder
-   1.625 <-- version: 1.0.0
-   1.625 <-- project: 321-audio-recorder
-   1.625 <-- repo: https://github.com/vctsn/es-student
-   1.625 <-- board: pico
-   1.625 <-- serial: 5303284730A0831C
-   1.625 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.625 <-- pico-sdk: 2.3.0
-   2.625 --> mic_bias
-   2.687 <-- mic_bias
-   2.734 <-- mic: bias 0.013 V
-   3.125 --> mic_level
-   3.187 <-- mic_level
-   3.250 <-- mic: level 1.9 mV rms, peak 14.5 mV, 100 ms
-   3.625 --> mic_level 50
-   3.687 <-- mic_level 50
-   3.687 <-- mic: level 1.9 mV rms, peak 15.3 mV, 50 ms
-   4.125 --> mic_level 185
-   4.187 <-- mic_level 185
-   4.312 <-- mic: level 2.1 mV rms, peak 16.9 mV, 184 ms
-   4.625 --> mic_level 0
-   4.687 <-- mic_level 0
-   4.687 <-- error: ms must be 1..185
-   5.125 --> mic_level 200
-   5.187 <-- mic_level 200
-   5.187 <-- error: ms must be 1..185
+   0.471 --> help
+   0.473 <-- help
+   0.473 <-- help             list of commands
+   0.473 <-- timer_blink_start timer indicator period in ms
+   0.473 <-- timer_blink_stop stop indicator and count toggles
+   0.473 <-- cap_start        timer capture: cap_start <N> <period_us>
+   0.473 <-- cap_dump         dump timer capture
+   0.474 <-- dma_cap          capture block: dma_cap <N>
+   0.474 <-- stream_start     start PCM stream: stream_start [8|16]
+   0.474 <-- stream_stop      stop PCM stream
+   0.474 <-- generate_tone    PWM test tone: generate_tone <Hz>
+   0.474 <-- mic_bias         microphone DC bias
+   0.475 <-- mic_level        microphone RMS and peak: mic_level [<ms>]
+   0.475 <-- wdt_enable       watchdog timeout: wdt_enable <timeout_ms>
+   0.475 <-- hang             stop superloop to test watchdog
+   0.475 <-- reset_reason     last reset cause
+   0.476 <-- get_voltage      voltage on GP26
+   0.476 <-- get_temp         chip temperature
+   0.476 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   0.476 <-- tm_stop          stop telemetry
+   0.477 <-- charge_on        charge RC circuit on GP22
+   0.477 <-- charge_off       discharge RC circuit
+   0.477 <-- info             device passport
+   0.477 <-- uptime           time since reset
+   0.478 <-- led_enable       turn LED on
+   0.478 <-- led_disable      turn LED off
+   0.478 <-- led_blink        blink LED
+   0.478 <-- led_period       set blink period: led_period <period_ms>
+   0.479 <-- button           button state and press count
+   0.479 <-- pi_start         start pi calculation: pi_start [<terms>]
+   0.536 <-- pi               pi calculation state and result
+   0.537 <-- profiling        stopwatch results
+   0.537 <-- profiling_reset  reset stopwatch results
+   1.534 --> info
+   1.595 <-- info
+   1.598 <-- name: es-recorder
+   1.598 <-- version: 1.0.0
+   1.598 <-- project: 321-audio-recorder
+   1.598 <-- repo: https://github.com/kolomoetsalexander/es-student
+   1.599 <-- board: pico
+   1.599 <-- serial: E66098F29B4B8932
+   1.599 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   1.599 <-- pico-sdk: 2.3.0
+   2.535 --> mic_bias
+   2.597 <-- mic_bias
+   2.659 <-- mic: bias 1.384 V
+   3.096 --> mic_level
+   3.158 <-- mic_level
+   3.220 <-- mic: level 11.2 mV rms, peak 44.7 mV, 100 ms
+   3.597 --> mic_level 50
+   3.658 <-- mic_level 50
+   3.663 <-- mic: level 11.9 mV rms, peak 46.3 mV, 50 ms
+   4.099 --> mic_level 185
+   4.160 <-- mic_level 185
+   4.345 <-- mic: level 11.6 mV rms, peak 67.8 mV, 184 ms
+   4.660 --> mic_level 0
+   4.720 <-- mic_level 0
+   4.723 <-- error: ms must be 1..185
+   5.160 --> mic_level 200
+   5.222 <-- mic_level 200
+   5.222 <-- error: ms must be 1..185
 итог: отправлено кадров 9, принято строк 53
