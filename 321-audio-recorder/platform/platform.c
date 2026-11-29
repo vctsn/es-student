@@ -519,6 +519,12 @@ float platform_voltage_read(void)
     return adc_read() * ADC_VREF_V / ADC_LEVELS;
 }
 
+float platform_adc_volts(float code)
+{
+    return code * ADC_VREF_V / (float)ADC_LEVELS;
+}
+
+
 void platform_led_set(bool on)
 {
 #ifdef PICO_DEFAULT_LED_PIN
