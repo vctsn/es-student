@@ -49,6 +49,31 @@ static bool parse_u32(const char *text, uint32_t *out)
     return true;
 }
 
+static void cmd_generate_tone(const command_t *command)
+{
+    uint32_t freq_hz = 0;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &freq_hz))
+    {
+        printf("error: usage generate_tone <Hz>\n");
+        return;
+    }
+
+    if (!platform_tone_set(freq_hz))
+    {
+        printf("error: Hz must be 0 or 20..20000\n");
+        return;
+    }
+
+    if (freq_hz == 0)
+    {
+        printf("tone: off\n");
+    }
+    else
+    {
+        printf("tone: %lu Hz\n", (unsigned long)freq_hz);
+    }
+}
+
 
 void api_send_frame(const stream_header_t *header, const uint8_t *data, uint32_t bytes)
 {
@@ -503,6 +528,7 @@ static void cmd_profiling_reset(const command_t *command)
 
 
 const api_command_t api_commands[] = {
+    { "generate_tone",   "generate square wave on GP20: generate_tone <Hz>", cmd_generate_tone },
     { "stream_start",    "start audio stream: stream_start [8|16]", cmd_stream_start },
     { "stream_stop",     "stop audio stream",                       cmd_stream_stop },
     { "dma_cap", "capture ADC block via DMA: dma_cap <N>", cmd_dma_cap },

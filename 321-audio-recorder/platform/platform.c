@@ -4,6 +4,9 @@
 #include "hardware/adc.h"
 #include "hardware/dma.h"
 #include "hardware/irq.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
+
 
 #define BUTTON_PIN 15
 // вход АЦП: вывод GP26, канал 0
@@ -12,6 +15,12 @@
 #define ADC_TEMP_CHANNEL 4
 #define CHARGE_PIN 22
 #define LED_PIN 25
+
+// вывод тона, его меандр делает модуль ШИМ
+#define TONE_PIN 20
+
+// счёт ШИМ тона: делитель приводит clk_sys к 1 МГц, счётчик считает микросекунды
+#define TONE_COUNT_HZ 1000000
 
 // опорное напряжение АЦП на плате Pico и число уровней 12-разрядного кода
 #define ADC_VREF_V 3.3f
@@ -373,6 +382,34 @@ uint32_t platform_blink_stop(void)
     return blink_toggles;
 }
 
+// вывод тона, его меандр делает модуль ШИМ
+#define TONE_PIN 20
+
+// счёт ШИМ тона: делитель приводит clk_sys к 1 МГц, счётчик считает микросекунды
+#define TONE_COUNT_HZ 1000000
+
+bool platform_tone_set(uint32_t freq_hz)
+{
+    if (freq_hz == 0)
+    {
+        pwm_set_gpio_level(TONE_PIN, 0);
+        return true;
+    }
+
+    if (freq_hz < 20 || freq_hz > 20000)
+    {
+        return false;
+    }
+
+    uint32_t period_us = TONE_COUNT_HZ / freq_hz;
+    uint slice_num = pwm_gpio_to_slice_num(TONE_PIN);
+
+    pwm_set_wrap(slice_num, (uint16_t)(period_us - 1));
+    pwm_set_gpio_level(TONE_PIN, (uint16_t)(period_us / 2));
+    return true;
+}
+
+
 void platform_init(void)
 {
     stdio_init_all();
@@ -399,6 +436,17 @@ void platform_init(void)
     dma_channel_set_irq1_enabled(block_channel, true);
     irq_set_exclusive_handler(DMA_IRQ_1, on_block_done);
     irq_set_enabled(DMA_IRQ_1, true);
+
+    // GP20 отдан модулю ШИМ, делитель clk_sys / 1 МГц, порог 0, модуль включён
+    gpio_set_function(TONE_PIN, GPIO_FUNC_PWM);
+    uint tone_slice = pwm_gpio_to_slice_num(TONE_PIN);
+    pwm_config tone_cfg = pwm_get_default_config();
+    float tone_div = (float)clock_get_hz(clk_sys) / (float)TONE_COUNT_HZ;
+    pwm_config_set_clkdiv(&tone_cfg, tone_div);
+    pwm_init(tone_slice, &tone_cfg, false);
+    pwm_set_gpio_level(TONE_PIN, 0);
+    pwm_set_enabled(tone_slice, true);
+
 
     // два канала потока сообщают о заполненном буфере через DMA_IRQ_0
     stream_channels[0] = dma_claim_unused_channel(true);

@@ -11,6 +11,11 @@
 // блок count отсчётов GP26 через DMA, о конце сообщает прерывание DMA;
 // false — АЦП занят или count больше PLATFORM_BLOCK_MAX
 #define PLATFORM_BLOCK_MAX 8192
+// тон на GP20: меандр частоты freq_hz от модуля ШИМ, ядро в нём не участвует;
+// 0 — тон выключен, на выводе снова ноль; false — частота вне 20..20000 Гц
+bool platform_tone_set(uint32_t freq_hz);
+
+
 bool platform_block_start(uint32_t count);
 bool platform_block_done(void);
 const uint16_t *platform_block_samples(void);
