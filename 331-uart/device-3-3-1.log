@@ -1,0 +1,42 @@
+задание: 3.3.1
+проект: 331-uart
+конденсатор, мкФ: 4.7
+устройство: 2e8a:000a
+серийный номер: 5303284730A0831C
+порт: /dev/ttyACM0
+начало: 2026-12-06T14:22:31
+   0.003 --> 
+   0.512 --> help
+   0.512 <-- help
+   0.512 <-- help             list of commands
+   0.512 <-- info             device passport
+   0.512 <-- uptime           time since reset
+   0.513 <-- edge             rise and fall of the RC line: edge pp|od
+   1.524 --> info
+   1.575 <-- info
+   1.575 <-- name: es-uart
+   1.575 <-- version: 1.0.0
+   1.575 <-- project: 331-uart
+   1.575 <-- repo: https://github.com/vctsn/es-student
+   1.575 <-- board: pico
+   1.575 <-- serial: 5303284730A0831C
+   1.575 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.575 <-- pico-sdk: 2.3.0
+   2.531 --> edge pp
+   6.618 <-- edge pp
+   6.618 <-- edge pp: rise 4.4 ms, fall 4.5 ms
+   7.524 --> edge od
+  12.702 <-- edge od
+  12.702 <-- edge od: rise 214.7 ms, fall 4.5 ms
+  13.531 --> edge pp
+  17.618 <-- edge pp
+  17.618 <-- edge pp: rise 4.3 ms, fall 4.4 ms
+  18.524 --> edge od
+  23.701 <-- edge od
+  23.701 <-- edge od: rise 216.9 ms, fall 4.4 ms
+  24.531 --> edge xx
+  24.702 <-- edge xx
+  24.702 <-- error: usage edge pp|od
+  25.524 --> edge
+  25.701 <-- error: usage edge pp|od
+итог: отправлено кадров 9, принято строк 18

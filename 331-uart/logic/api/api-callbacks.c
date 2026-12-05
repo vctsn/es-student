@@ -1,0 +1,284 @@
+#include "api/api-commands.h"
+#include "firmware.h"
+#include "device/device.h"
+#include "systime/systime.h"
+#include "profiling/profiling.h"
+#include "led-task/led-task.h"
+#include "button-task/button-task.h"
+#include "logic/edge-task/edge-task.h"
+#include "pi-task/pi-task.h"
+#include <errno.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static bool parse_u32(const char *text, uint32_t *out)
+{
+    if (text == NULL || *text == '\0')
+    {
+        return false;
+    }
+
+    for (const char *p = text; *p != '\0'; p++)
+    {
+        if (*p < '0' || *p > '9')
+        {
+            return false;
+        }
+    }
+
+    errno = 0;
+    char *end = NULL;
+    unsigned long val = strtoul(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' || val > 4294967295UL)
+    {
+        return false;
+    }
+
+    *out = (uint32_t)val;
+    return true;
+}
+
+#include "logic/edge-task/edge-task.h"
+#include "platform/platform.h"
+
+static void print_edge(platform_line_mode_t mode, bool ok, uint32_t rise_us, uint32_t fall_us)
+{
+    const char *mode_str = (mode == PLATFORM_LINE_PUSH_PULL) ? "pp" : "od";
+
+    if (!ok)
+    {
+        printf("edge %s: timeout\r\n", mode_str);
+        return;
+    }
+
+    printf("edge %s: rise %.1f ms, fall %.1f ms\r\n",
+           mode_str,
+           (double)rise_us / 1000.0,
+           (double)fall_us / 1000.0);
+}
+
+static void cmd_edge(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage edge pp|od\r\n");
+        return;
+    }
+
+    platform_line_mode_t mode;
+    const char *arg = command->argv[0];
+
+    if (strcmp(arg, "pp") == 0)
+    {
+        mode = PLATFORM_LINE_PUSH_PULL;
+    }
+    else if (strcmp(arg, "od") == 0)
+    {
+        mode = PLATFORM_LINE_OPEN_DRAIN;
+    }
+    else
+    {
+        printf("error: usage edge pp|od\r\n");
+        return;
+    }
+
+    if (!edge_task_start(mode, print_edge))
+    {
+        printf("error: edge is busy\r\n");
+    }
+}
+
+
+static const char *led_state_name(led_state_t state)
+{
+    switch (state)
+    {
+        case LED_STATE_OFF:   return "off";
+        case LED_STATE_ON:    return "on";
+        case LED_STATE_BLINK: return "blink";
+        default:              return "unknown";
+    }
+}
+
+static void print_led_status(void)
+{
+    printf("led: %s, period %lu ms\r\n",
+           led_state_name(led_task_get_state()),
+           (unsigned long)led_task_get_period_ms());
+}
+
+static void cmd_info(const command_t *command)
+{
+    (void)command;
+    device_info_t info;
+    device_get_info(&info);
+
+    printf("name: %s\r\n", FIRMWARE_NAME);
+    printf("version: %s\r\n", FIRMWARE_VERSION);
+    printf("project: %s\r\n", FIRMWARE_PROJECT);
+    printf("repo: %s\r\n", FIRMWARE_REPO);
+    printf("board: %s\r\n", info.board);
+    printf("serial: %s\r\n", info.serial);
+    printf("chip: manufacturer 0x%03x, part 0x%04x, revision %u\r\n",
+           (unsigned int)info.chip_manufacturer,
+           (unsigned int)info.chip_part,
+           (unsigned int)info.chip_revision);
+    printf("pico-sdk: %s\r\n", info.sdk_version);
+}
+
+static void cmd_uptime(const command_t *command)
+{
+    (void)command;
+    printf("uptime: %llu ms\r\n", (unsigned long long)systime_ms());
+}
+
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_ON);
+    print_led_status();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_OFF);
+    print_led_status();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_BLINK);
+    print_led_status();
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    uint32_t period_ms = 0;
+    if (command->argc != 1 || !parse_u32(*command->argv, &period_ms))
+    {
+        printf("error: usage led_period <period_ms>\r\n");
+        return;
+    }
+
+    if (period_ms == 0)
+    {
+        printf("error: period_ms must be greater than 0\r\n");
+        return;
+    }
+
+    led_task_set_period_ms(period_ms);
+    print_led_status();
+}
+
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %lu\r\n",
+           button_task_is_pressed() ? "pressed" : "released",
+           (unsigned long)button_task_get_press_count());
+}
+
+static void cmd_pi_start(const command_t *command)
+{
+    uint32_t terms = 1000000U;
+
+    if (command->argc > 1)
+    {
+        printf("error: usage pi_start [<terms>]\r\n");
+        return;
+    }
+
+    if (command->argc == 1)
+    {
+        if (!parse_u32(*command->argv, &terms))
+        {
+            printf("error: usage pi_start [<terms>]\r\n");
+            return;
+        }
+        if (terms == 0)
+        {
+            printf("error: terms must be greater than 0\r\n");
+            return;
+        }
+    }
+
+    if (!pi_task_start(terms))
+    {
+        printf("error: pi is busy\r\n");
+        return;
+    }
+
+    printf("pi: started, %lu terms\r\n", (unsigned long)terms);
+}
+
+static void cmd_pi(const command_t *command)
+{
+    (void)command;
+    pi_state_t state = pi_task_get_state();
+
+    if (state == PI_STATE_NOT_STARTED)
+    {
+        printf("pi: not started\r\n");
+    }
+    else if (state == PI_STATE_RUNNING)
+    {
+        printf("pi: running\r\n");
+    }
+    else
+    {
+        uint32_t elapsed_ms = 0;
+        double pi = pi_task_get_result(&elapsed_ms);
+        printf("pi: %.9f in %lu ms\r\n", pi, (unsigned long)elapsed_ms);
+    }
+}
+
+static void cmd_profiling(const command_t *command)
+{
+    (void)command;
+#if PROFILING_ENABLED
+    profiling_result_t res;
+    for (uint32_t id = 0; id < PROFILING_MAX_STOPWATCHES; id++)
+    {
+        if (profiling_get(id, &res))
+        {
+            printf("%-10s count %-10lu mean %.2f us  max %lu us\r\n",
+                   res.name,
+                   (unsigned long)res.count,
+                   res.mean_us,
+                   (unsigned long)res.max_us);
+        }
+    }
+#else
+    printf("profiling is disabled in this build\r\n");
+#endif
+}
+
+
+static void cmd_profiling_reset(const command_t *command)
+{
+    (void)command;
+    profiling_reset();
+    printf("profiling reset\r\n");
+}
+
+const api_command_t api_commands[] = {
+    { "edge", "rise and fall of the RC line: edge pp|od", cmd_edge },
+    { "info",            "device passport",                cmd_info },
+    { "uptime",          "time since reset",               cmd_uptime },
+    { "led_enable",      "turn led on",                    cmd_led_enable },
+    { "led_disable",     "turn led off",                   cmd_led_disable },
+    { "led_blink",       "blink led",                      cmd_led_blink },
+    { "led_period",      "set led blink period",           cmd_led_period },
+    { "button",          "button state and press count",   cmd_button },
+    { "pi_start",        "start pi calculation",           cmd_pi_start },
+    { "pi",              "pi calculation result or state", cmd_pi },
+    { "profiling",       "stopwatch measurements",         cmd_profiling },
+    { "profiling_reset", "reset stopwatch measurements",   cmd_profiling_reset },
+};
+
+const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
+
