@@ -35,8 +35,9 @@
   23.701 <-- edge od
   23.701 <-- edge od: rise 216.9 ms, fall 4.4 ms
   24.531 --> edge xx
-  24.702 <-- edge xx
+  24.531 <-- edge xx
   24.702 <-- error: usage edge pp|od
   25.524 --> edge
+  25.524 <-- edge
   25.701 <-- error: usage edge pp|od
-итог: отправлено кадров 9, принято строк 18
+итог: отправлено кадров 9, принято строк 20
