@@ -9,6 +9,7 @@
 #include "pi-task/pi-task.h"
 #include <stddef.h>
 #include "logic/edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 
 typedef enum {
     STOPWATCH_LOOP = 0,
@@ -66,6 +67,11 @@ int main(void)
         profiling_stop(STOPWATCH_EDGE);
 
         profiling_stop(STOPWATCH_LOOP);
+
+        profiling_start("uart");
+        uart_task_handle();
+        profiling_stop("uart");
+
     }
 
     return 0;
