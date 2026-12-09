@@ -18,6 +18,8 @@ typedef enum {
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
     STOPWATCH_EDGE,
+    STOPWATCH_UART,
+
 } stopwatch_id_t;
 
 int main(void)
@@ -31,6 +33,8 @@ int main(void)
     profiling_stopwatch_init(STOPWATCH_BUTTON, "button");
     profiling_stopwatch_init(STOPWATCH_PI, "pi");
     profiling_stopwatch_init(STOPWATCH_EDGE, "edge");
+    profiling_stopwatch_init(STOPWATCH_UART, "uart");
+
 
     led_task_init();
     button_task_init(led_task_next_state);
@@ -68,9 +72,12 @@ int main(void)
 
         profiling_stop(STOPWATCH_LOOP);
 
-        profiling_start("uart");
+        profiling_start(STOPWATCH_UART);
         uart_task_handle();
-        profiling_stop("uart");
+        profiling_stop(STOPWATCH_UART);
+
+        profiling_stop(STOPWATCH_LOOP);
+
 
     }
 
