@@ -10,6 +10,9 @@ void platform_init(void);
 void platform_led_set(bool on);
 bool platform_button_read(void);
 float platform_voltage_read(void);
+// прерывание приёма UART0: принятые байты забирает обработчик
+void platform_uart_rx_irq_set(bool on);
+
 
 // режим вывода GP22, который ведёт линию RC-цепи
 typedef enum {

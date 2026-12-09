@@ -18,6 +18,28 @@
 
 #define UART_BAUD 115200
 
+#include "hardware/irq.h"
+
+// принятое обработчиком прерывания: блок длиннее очереди приёма
+#define RX_BUFFER_SIZE 128
+
+static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_count;
+
+// обработчик UART0_IRQ: забирает из очереди приёма всё, что там есть
+static void on_uart0_rx(void)
+{
+    while (uart_is_readable(uart0))
+    {
+        uint8_t byte = uart_get_hw(uart0)->dr & 0xff;
+        if (rx_count < RX_BUFFER_SIZE)
+        {
+            rx_buffer[rx_count++] = byte;
+        }
+    }
+}
+
+
 void platform_init(void)
 {
     stdio_init_all();
@@ -42,6 +64,9 @@ void platform_init(void)
     uart_init(uart1, UART_BAUD);
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
+    irq_set_enabled(UART0_IRQ, true);
+
 
 
 }
@@ -69,6 +94,12 @@ void platform_uart_loop_set(bool internal)
     }
 }
 
+void platform_uart_rx_irq_set(bool on)
+{
+    // прерывание по четырём байтам в очереди и по паузе на линии
+    uart_set_irqs_enabled(uart0, on, false);
+}
+
 void platform_uart_clear(platform_uart_t uart)
 {
     uart_inst_t *u = uart_of(uart);
@@ -80,7 +111,36 @@ void platform_uart_clear(platform_uart_t uart)
 
     // запись в UARTECR сбрасывает признаки ошибок
     uart_get_hw(u)->rsr = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        rx_count = 0;
+    }
 }
+
+size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
+{
+    uart_inst_t *u = uart_of(uart);
+    size_t n = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        uint32_t count = rx_count;
+        for (uint32_t i = 0; i < count && n < size; i++)
+        {
+            data[n++] = rx_buffer[i];
+        }
+        rx_count = 0;
+    }
+
+    while (uart_is_readable(u) && n < size)
+    {
+        data[n++] = uart_get_hw(u)->dr & 0xff;
+    }
+
+    return n;
+}
+
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
 {
@@ -101,18 +161,6 @@ bool platform_uart_busy(platform_uart_t uart)
     return uart_get_hw(uart_of(uart))->fr & UART_UARTFR_BUSY_BITS;
 }
 
-size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
-{
-    uart_inst_t *u = uart_of(uart);
-    size_t n = 0;
-
-    while (uart_is_readable(u) && n < size)
-    {
-        data[n++] = uart_get_hw(u)->dr & 0xff;
-    }
-
-    return n;
-}
 
 uint32_t platform_uart_errors(platform_uart_t uart)
 {
@@ -173,3 +221,13 @@ void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity)
 
     uart_set_format(uart_of(uart), 8, 1, parities[parity]);
 }
+
+#include "hardware/irq.h"
+
+// принятое обработчиком прерывания: блок длиннее очереди приёма
+#define RX_BUFFER_SIZE 128
+
+static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_count;
+
+

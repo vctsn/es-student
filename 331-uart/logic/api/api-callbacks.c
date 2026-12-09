@@ -47,6 +47,13 @@ static bool parse_u32(const char *text, uint32_t *out)
 #include "logic/edge-task/edge-task.h"
 #include "platform/platform.h"
 
+#define BLOCK_SIZE 64
+
+static uint8_t block_tx[BLOCK_SIZE];
+static bool block_irq_mode;
+
+
+
 static void print_edge(platform_line_mode_t mode, bool ok, uint32_t rise_us, uint32_t fall_us)
 {
     const char *mode_str = (mode == PLATFORM_LINE_PUSH_PULL) ? "pp" : "od";
@@ -131,6 +138,60 @@ static void print_errors(uint32_t errors)
         printf(" OE");
     }
 }
+
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    platform_uart_rx_irq_set(false);
+
+    bool is_match = (size > 0) && (memcmp(data, block_tx, size) == 0);
+    printf("block %s: %u/%u %s, ",
+           block_irq_mode ? "irq" : "poll",
+           (unsigned int)size,
+           (unsigned int)BLOCK_SIZE,
+           is_match ? "match" : "mismatch");
+    print_errors(errors);
+    printf("\r\n");
+}
+
+static void cmd_block(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage block irq|poll\r\n");
+        return;
+    }
+
+    const char *arg = command->argv[0];
+    bool use_irq;
+    if (strcmp(arg, "irq") == 0)
+    {
+        use_irq = true;
+    }
+    else if (strcmp(arg, "poll") == 0)
+    {
+        use_irq = false;
+    }
+    else
+    {
+        printf("error: usage block irq|poll\r\n");
+        return;
+    }
+
+    for (size_t i = 0; i < BLOCK_SIZE; i++)
+    {
+        block_tx[i] = (uint8_t)i;
+    }
+
+    block_irq_mode = use_irq;
+    platform_uart_rx_irq_set(use_irq);
+
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block_tx, BLOCK_SIZE, print_block))
+    {
+        platform_uart_rx_irq_set(false);
+        printf("error: uart is busy\r\n");
+    }
+}
+
 
 static void print_echo(const uint8_t *data, size_t size, uint32_t errors)
 {
@@ -551,8 +612,7 @@ const api_command_t api_commands[] = {
     { "baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift },
     { "text", "32 characters from UART1 to UART0", cmd_text },
     { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
-
-
+    { "block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
