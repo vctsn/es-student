@@ -10,6 +10,8 @@
 #include <stddef.h>
 #include "logic/edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "logic/block-task/block-task.h"
+
 
 typedef enum {
     STOPWATCH_LOOP = 0,
@@ -79,7 +81,7 @@ int main(void)
         profiling_stop(STOPWATCH_UART);
 
         profiling_stop(STOPWATCH_LOOP);
-        
+
         profiling_start(STOPWATCH_BLOCK);
         block_task_handle();
         profiling_stop(STOPWATCH_BLOCK);
