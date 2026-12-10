@@ -11,4 +11,4 @@
    0.004 <-- i2c_read_reg     <address> <register>
    0.004 --> i2c_read_reg 0x76 0xD0
    0.010 <-- i2c_read_reg 0x76 0xD0
-   0.010 <-- error: addr 0x76 reg 0xD0 value 0x60
+   0.010 <-- i2c: addr 0x76 reg 0xD0 value 0x60
