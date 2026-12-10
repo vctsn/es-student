@@ -3,12 +3,12 @@
 устройство: 2e8a:000a
 серийный номер: 5303284730A0831C
 порт: /dev/ttyACM0
-начало: 2026-12-10T23:54:34
+начало: 2026-12-10T23:57:49
    0.000 --> help
-   0.002 <-- help
-   0.002 <-- help             list of commands
-   0.002 <-- i2c_write_reg    <address> <register> <value>
-   0.002 <-- i2c_read_reg     <address> <register>
-   0.002 --> i2c_read_reg 0x77 0xD0
-   0.004 <-- i2c_read_reg 0x77 0xD0
-   0.004 <-- error: i2c transfer
+   0.003 <-- help
+   0.003 <-- help             list of commands
+   0.004 <-- i2c_write_reg    <address> <register> <value>
+   0.004 <-- i2c_read_reg     <address> <register>
+   0.004 --> i2c_read_reg 0x76 0xD0
+   0.010 <-- i2c_read_reg 0x76 0xD0
+   0.010 <-- error: addr 0x76 reg 0xD0 value 0x60
