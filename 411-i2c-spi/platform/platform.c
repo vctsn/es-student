@@ -2,6 +2,8 @@
 #include "hardware/i2c.h"
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
+#include "pico/multicore.h"
+
 
 enum {
     BUS_BAUD = 100000,
