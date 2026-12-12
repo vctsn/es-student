@@ -1,8 +1,10 @@
 #pragma once
 
 enum {
+    REG_CAL_TP_H1 = 0x88,
     REG_ID = 0xD0,
     REG_RESET = 0xE0,
+    REG_CAL_H2_H6 = 0xE1,
     REG_CTRL_HUM = 0xF2,
     REG_STATUS = 0xF3,
     REG_CTRL_MEAS = 0xF4,
