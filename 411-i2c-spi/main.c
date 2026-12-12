@@ -1,11 +1,23 @@
 #include "api/api.h"
 #include "platform/platform.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
+#include "slave/slave.h"
 
 #include <stddef.h>
 
+static void slave_core(void)
+{
+    slave_device_init();
+
+    while (1)
+    {
+        slave_device_handle();
+    }
+}
+
 int main(void)
 {
+    platform_start_core1(slave_core);
     platform_master_init();
     stdio_text_protocol_init();
 
