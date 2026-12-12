@@ -7,6 +7,12 @@ enum {
     PLATFORM_SPI_CS_COUNT = 2,
 };
 
+void platform_spi_slave_reset(void);
+bool platform_spi_slave_selected(void);
+bool platform_spi_slave_receive(uint8_t *byte);
+void platform_spi_slave_reply(uint8_t byte);
+
+
 void platform_spi_write(uint8_t cs, uint8_t command, uint8_t value);
 uint8_t platform_spi_read(uint8_t cs, uint8_t command, uint8_t pause_us);
 
