@@ -1,6 +1,8 @@
 #include "api/api-commands.h"
 #include "platform/platform.h"
 
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -13,6 +15,10 @@ static int hex_digit(char c)
     if (c >= 'A' && c <= 'F')
     {
         return c - 'A' + 10;
+    }
+    if (c >= 'a' && c <= 'f')
+    {
+        return c - 'a' + 10;
     }
     return -1;
 }
@@ -35,14 +41,14 @@ static bool read_byte(const char *text, uint8_t *byte)
     return true;
 }
 
-static bool read_cs(const char *text, uint8_t *cs)
-{
-    return read_byte(text, cs) && *cs < PLATFORM_SPI_CS_COUNT;
-}
-
 static bool read_address(const char *text, uint8_t *address)
 {
     return read_byte(text, address) && *address >= 0x08 && *address <= 0x77;
+}
+
+static bool read_cs(const char *text, uint8_t *cs)
+{
+    return read_byte(text, cs) && *cs < PLATFORM_SPI_CS_COUNT;
 }
 
 static void cmd_i2c_read_reg(const command_t *command)
@@ -116,11 +122,10 @@ static void cmd_spi_write(const command_t *command)
 }
 
 const api_command_t api_commands[] = {
-    {"spi_write", "<cs> <command> <value>", cmd_spi_write},
-    {"spi_read", "<cs> <command> [pause_us]", cmd_spi_read},
     {"i2c_write_reg", "<address> <register> <value>", cmd_i2c_write_reg},
     {"i2c_read_reg", "<address> <register>", cmd_i2c_read_reg},
+    {"spi_write", "<cs> <command> <value>", cmd_spi_write},
+    {"spi_read", "<cs> <command> [pause_us]", cmd_spi_read},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
-
