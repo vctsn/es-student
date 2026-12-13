@@ -1,50 +1,58 @@
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "pico/stdlib.h"
-#include <stdio.h>
 
-static char s_line[STDIO_TEXT_PROTOCOL_LINE_SIZE];
-static uint32_t s_pos = 0;
-static bool s_overflow = false;
-static command_t s_command;
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+static char line[STDIO_TEXT_PROTOCOL_LINE_SIZE];
+static uint32_t length;
+static bool discarding;
+static command_t command;
 
 void stdio_text_protocol_init(void)
 {
-    s_pos = 0;
-    s_overflow = false;
+    length = 0;
+    discarding = false;
 }
 
-static bool split_line(void)
+static const command_t *parse_line(bool keep_tail)
 {
-    s_command.name = NULL;
-    s_command.argc = 0;
-    s_command.truncated = s_overflow;
+    command.name = NULL;
+    command.argc = 0;
+    command.tail = NULL;
+    command.truncated = discarding;
 
-    char *p = s_line;
+    if (discarding)
+    {
+        return &command;
+    }
 
-    while (*p == ' ')
+    char *p = line;
+    while (*p != '\0' && isspace((unsigned char)*p))
     {
         p++;
     }
 
     if (*p == '\0')
     {
-        return false;
+        return NULL;
     }
 
-    s_command.name = p;
-    while (*p != '\0' && *p != ' ')
+    command.name = p;
+    while (*p != '\0' && !isspace((unsigned char)*p))
     {
         p++;
     }
-    if (*p == ' ')
+
+    if (*p != '\0')
     {
-        *p = '\0';
-        p++;
+        *p++ = '\0';
     }
 
     while (*p != '\0')
     {
-        while (*p == ' ')
+        while (*p != '\0' && isspace((unsigned char)*p))
         {
             p++;
         }
@@ -53,77 +61,71 @@ static bool split_line(void)
             break;
         }
 
-        if (s_command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS)
+        if (command.argc >= STDIO_TEXT_PROTOCOL_MAX_ARGS)
         {
-            s_command.argv[s_command.argc++] = p;
-        }
-        else
-        {
-            s_command.truncated = true;
+            if (keep_tail)
+            {
+                command.tail = p;
+                break;
+            }
+            command.truncated = true;
+            return &command;
         }
 
-        while (*p != '\0' && *p != ' ')
+        command.argv[command.argc++] = p;
+        while (*p != '\0' && !isspace((unsigned char)*p))
         {
             p++;
         }
-        if (*p == ' ')
+        if (*p != '\0')
         {
-            *p = '\0';
-            p++;
+            *p++ = '\0';
         }
     }
 
-    return true;
+    return &command;
+}
+
+static const command_t *poll_protocol(bool keep_tail)
+{
+    int ch = getchar_timeout_us(0);
+    while (ch != PICO_ERROR_TIMEOUT)
+    {
+        if (ch == '\r' || ch == '\n')
+        {
+            line[length] = '\0';
+            const command_t *result = parse_line(keep_tail);
+            length = 0;
+            discarding = false;
+            if (result != NULL)
+            {
+                return result;
+            }
+        }
+        else if (!discarding)
+        {
+            if (length + 1 < STDIO_TEXT_PROTOCOL_LINE_SIZE)
+            {
+                line[length++] = (char)ch;
+            }
+            else
+            {
+                discarding = true;
+            }
+        }
+
+        ch = getchar_timeout_us(0);
+    }
+
+    return NULL;
 }
 
 const command_t *stdio_text_protocol_handle(void)
 {
-    int ch = getchar_timeout_us(0);
-    if (ch == PICO_ERROR_TIMEOUT || ch < 0)
-    {
-        return NULL;
-    }
+    return poll_protocol(false);
+}
 
-    uint8_t c = (uint8_t)ch;
-
-    if (c == '\r' || c == '\n')
-    {
-        if (s_pos == 0)
-        {
-            return NULL;
-        }
-        printf("\r\n");
-        s_line[s_pos] = '\0';
-        bool has_cmd = split_line();
-        s_pos = 0;
-        s_overflow = false;
-        return has_cmd ? &s_command : NULL;
-    }
-
-    if (c == 0x08 || c == 0x7F)
-    {
-        if (s_pos > 0)
-        {
-            s_pos--;
-            s_overflow = false;
-            printf("\x08 \x08");
-        }
-        return NULL;
-    }
-
-    if (c >= 0x20 && c <= 0x7E)
-    {
-        if (s_pos < (STDIO_TEXT_PROTOCOL_LINE_SIZE - 1))
-        {
-            s_line[s_pos++] = (char)c;
-            putchar((int)c);
-        }
-        else
-        {
-            s_overflow = true;
-        }
-        return NULL;
-    }
-
-    return NULL;
+const command_t *stdio_text_protocol_handle_with_tail(void)
+{
+    return poll_protocol(true);
 }

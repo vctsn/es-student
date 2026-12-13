@@ -11,8 +11,10 @@ typedef struct
     const char *name;
     uint32_t argc;
     const char *argv[STDIO_TEXT_PROTOCOL_MAX_ARGS];
+    const char *tail;
     bool truncated;
 } command_t;
 
 void stdio_text_protocol_init(void);
 const command_t *stdio_text_protocol_handle(void);
+const command_t *stdio_text_protocol_handle_with_tail(void);

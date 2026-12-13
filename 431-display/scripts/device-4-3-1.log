@@ -1,0 +1,27 @@
+задание: 4.3.1
+проект: 431-display
+устройство: 2e8a:000a
+серийный номер: 5303284730A0831C
+порт: /dev/ttyACM0
+начало: 2026-12-13T15:14:48
+   0.000 --> version
+   0.006 <-- OK 431-display
+   0.006 --> no_such_command
+   0.009 <-- error: unknown command 'no_such_command', try help
+   0.009 --> disp_test_bus
+   0.015 <-- DEBUG MADCTL: init=0x00 p0=0x48 p1=0xA8 rest=0x00
+   0.015 <-- OK MADCTL 0x48 0xA8 RESTORED
+   0.016 --> disp_test_bus 1
+   0.025 <-- ERR_ARGS
+   0.025 --> disp_id
+   0.027 <-- DEBUG ID bytes: 0x93 0x41
+   0.028 <-- OK ID 0x9341
+   0.028 --> disp_id 1
+   0.031 <-- ERR_ARGS
+   0.031 --> disp_backlight 0
+   0.034 <-- OK
+   0.034 --> disp_backlight 1
+   0.040 <-- OK
+   0.040 --> disp_backlight 2
+   0.046 <-- ERR_ARGS
+Проверка 4.3.1 прошла
